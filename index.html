@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 교육 3일 정리</title>
+<style>
+  :root{
+    --bg-0:#070a12;
+    --bg-1:#0d1220;
+    --ink:#f4f6fb;
+    --ink-soft:#aab3c5;
+    --ink-faint:#6b7488;
+    --stroke:rgba(255,255,255,.10);
+    --stroke-strong:rgba(255,255,255,.22);
+    --glass:rgba(255,255,255,.045);
+    --glass-2:rgba(255,255,255,.07);
+    --shadow:0 30px 60px -20px rgba(0,0,0,.65);
+    --r:26px;
+    --accent-1:#7c9cff;
+    --accent-2:#a877ff;
+    --accent-3:#4fd1c5;
+    --maxw:1180px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:var(--bg-0);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+
+  /* Ambient background */
+  .aura{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  .aura::before,.aura::after{
+    content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;
+  }
+  .aura::before{
+    width:60vw;height:60vw;top:-18vw;left:-12vw;
+    background:radial-gradient(circle at 30% 30%,#3450c8,transparent 62%);
+    animation:drift1 22s ease-in-out infinite alternate;
+  }
+  .aura::after{
+    width:52vw;height:52vw;bottom:-20vw;right:-14vw;
+    background:radial-gradient(circle at 60% 40%,#7b3fd6,transparent 60%);
+    animation:drift2 26s ease-in-out infinite alternate;
+  }
+  .aura span{
+    position:absolute;width:34vw;height:34vw;border-radius:50%;
+    top:38%;left:52%;filter:blur(100px);opacity:.35;
+    background:radial-gradient(circle at 50% 50%,#1fb6a6,transparent 60%);
+    animation:drift3 30s ease-in-out infinite alternate;
+  }
+  @keyframes drift1{to{transform:translate(6vw,4vw) scale(1.1)}}
+  @keyframes drift2{to{transform:translate(-5vw,-3vw) scale(1.15)}}
+  @keyframes drift3{to{transform:translate(-8vw,3vw) scale(1.2)}}
+  .grain{
+    position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+    background:linear-gradient(180deg,rgba(7,10,18,0),rgba(7,10,18,.55) 70%,var(--bg-0));
+  }
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    text-align:center;
+    padding:130px 24px 70px;
+    position:relative;
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:8px 16px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--stroke);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    font-size:13px;letter-spacing:.04em;color:var(--ink-soft);
+    margin-bottom:30px;
+    animation:rise .9s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .badge .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent-1),var(--accent-3));
+    box-shadow:0 0 12px 2px rgba(124,156,255,.8);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  .hero h1{
+    font-size:clamp(44px,8vw,92px);
+    font-weight:800;
+    letter-spacing:-.03em;
+    line-height:1.02;
+    background:linear-gradient(180deg,#ffffff 20%,#c7cfe6 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:rise 1s cubic-bezier(.2,.7,.2,1) .05s both;
+  }
+  .hero p.sub{
+    margin-top:22px;
+    font-size:clamp(17px,2.4vw,22px);
+    color:var(--ink-soft);
+    font-weight:400;letter-spacing:-.01em;
+    animation:rise 1s cubic-bezier(.2,.7,.2,1) .15s both;
+  }
+  .hero .meta{
+    margin-top:34px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    animation:rise 1s cubic-bezier(.2,.7,.2,1) .25s both;
+  }
+  .chip{
+    padding:7px 15px;border-radius:999px;font-size:13px;color:var(--ink-soft);
+    background:var(--glass);border:1px solid var(--stroke);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+
+  /* ---------- CARDS ---------- */
+  .section-head{
+    text-align:center;margin:26px 0 40px;
+  }
+  .section-head h2{
+    font-size:14px;font-weight:600;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ink-soft);
+  }
+  .grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:26px;
+    padding-bottom:20px;
+  }
+  .card{
+    position:relative;
+    background:var(--glass);
+    border:1px solid var(--stroke);
+    border-radius:var(--r);
+    padding:34px 32px 36px;
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    transition:transform .5s cubic-bezier(.2,.7,.2,1),
+               box-shadow .5s cubic-bezier(.2,.7,.2,1),
+               border-color .5s ease;
+    animation:cardIn .9s cubic-bezier(.2,.7,.2,1) both;
+    will-change:transform;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:linear-gradient(140deg,var(--c1),transparent 45%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:.6;transition:opacity .5s ease;
+  }
+  .card::after{
+    content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+    top:-90px;right:-70px;filter:blur(38px);opacity:.42;
+    background:radial-gradient(circle,var(--c1),transparent 65%);
+    transition:opacity .5s ease,transform .6s ease;
+  }
+  .card:nth-child(1){--c1:var(--accent-1);animation-delay:.15s}
+  .card:nth-child(2){--c1:var(--accent-2);animation-delay:.28s}
+  .card:nth-child(3){--c1:var(--accent-3);animation-delay:.41s}
+
+  .card:hover{
+    transform:translateY(-12px) scale(1.025);
+    border-color:var(--stroke-strong);
+    box-shadow:0 44px 80px -24px rgba(0,0,0,.75),
+               0 0 40px -6px var(--c1);
+  }
+  .card:hover::before{opacity:1}
+  .card:hover::after{opacity:.7;transform:scale(1.15)}
+
+  .card .day{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:13px;font-weight:700;letter-spacing:.14em;
+    color:var(--ink);
+    padding:6px 14px;border-radius:999px;
+    background:var(--glass-2);border:1px solid var(--stroke);
+    margin-bottom:22px;
+  }
+  .card .day i{
+    width:9px;height:9px;border-radius:50%;font-style:normal;
+    background:linear-gradient(135deg,var(--c1),#fff);
+    box-shadow:0 0 12px 1px var(--c1);
+  }
+  .card h3{
+    font-size:22px;font-weight:750;letter-spacing:-.02em;margin-bottom:22px;
+    color:#fff;
+  }
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:2px}
+  .card li{
+    position:relative;padding:11px 4px 11px 30px;
+    font-size:15.5px;color:var(--ink-soft);
+    border-bottom:1px solid rgba(255,255,255,.05);
+    transition:color .3s ease,padding .3s ease;
+  }
+  .card li:last-child{border-bottom:none}
+  .card li::before{
+    content:"";position:absolute;left:6px;top:50%;transform:translateY(-50%);
+    width:7px;height:7px;border-radius:2px;
+    background:var(--c1);opacity:.85;
+    box-shadow:0 0 10px var(--c1);
+    transition:transform .3s ease;
+  }
+  .card li:hover{color:#fff;padding-left:34px}
+  .card li:hover::before{transform:translateY(-50%) rotate(45deg) scale(1.15)}
+
+  /* ---------- APPLY / NOTES ---------- */
+  .apply{
+    margin:64px 0 100px;
+  }
+  .apply-inner{
+    background:linear-gradient(140deg,var(--glass-2),var(--glass));
+    border:1px solid var(--stroke);
+    border-radius:var(--r);
+    padding:44px 40px 40px;
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .apply-inner::after{
+    content:"";position:absolute;width:340px;height:340px;border-radius:50%;
+    left:-120px;bottom:-160px;filter:blur(60px);opacity:.4;
+    background:radial-gradient(circle,var(--accent-2),transparent 65%);
+  }
+  .apply h2{
+    font-size:26px;font-weight:780;letter-spacing:-.02em;margin-bottom:8px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .apply h2 .ic{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent-1),var(--accent-2));
+    box-shadow:0 8px 20px -6px var(--accent-2);
+    font-size:18px;
+  }
+  .apply .hint{color:var(--ink-soft);font-size:14.5px;margin-bottom:28px}
+  .lines{display:flex;flex-direction:column;gap:20px;position:relative;z-index:1}
+  .line{
+    display:flex;align-items:center;gap:16px;
+  }
+  .line .num{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;
+    display:grid;place-items:center;font-size:13px;font-weight:700;
+    color:var(--ink-soft);
+    background:var(--glass-2);border:1px solid var(--stroke);
+  }
+  .line .rule{
+    flex:1;height:1.5px;border:none;
+    background:linear-gradient(90deg,var(--stroke-strong),rgba(255,255,255,.04));
+    border-radius:2px;
+    position:relative;
+  }
+  .line .rule::after{
+    content:"";position:absolute;left:0;top:-14px;height:30px;width:100%;
+  }
+
+  footer{
+    text-align:center;padding:34px 24px 60px;color:var(--ink-faint);
+    font-size:13px;color:#5a6377;
+  }
+
+  /* ---------- Animations ---------- */
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  @keyframes cardIn{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.55}}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:920px){
+    .grid{grid-template-columns:1fr;gap:20px}
+    .hero{padding:100px 22px 50px}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 18px}
+    .card{padding:28px 24px 30px}
+    .apply-inner{padding:34px 24px 30px}
+    .hero{padding:84px 18px 40px}
+  }
+</style>
+</head>
+<body>
+  <div class="aura"><span></span></div>
+  <div class="grain"></div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="badge"><span class="dot"></span>3-DAY AI PROGRAM · RECAP</span>
+    <h1>AI 교육 3일 정리</h1>
+    <p class="sub">3일 동안 배운 것</p>
+    <div class="meta">
+      <span class="chip">프롬프트 · 도구</span>
+      <span class="chip">스킬 · 에이전트</span>
+      <span class="chip">배포 · 운영</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="section-head">
+      <h2>Three Days · Three Themes</h2>
+    </div>
+
+    <!-- CARDS -->
+    <section class="grid">
+      <article class="card">
+        <span class="day"><i></i>DAY 1 · 기초</span>
+        <h3>프롬프트와 도구</h3>
+        <ul>
+          <li>프롬프트 4요소 (역할·맥락·할 일·형식)</li>
+          <li>3대 AI 도구 비교</li>
+          <li>바이브 코딩</li>
+          <li>터미널과 MCP</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <span class="day"><i></i>DAY 2 · 확장</span>
+        <h3>스킬과 에이전트</h3>
+        <ul>
+          <li>스킬로 형식 고정</li>
+          <li>에이전트 만들기</li>
+          <li>멀티 에이전트 검토</li>
+          <li>조율 규칙 (CLAUDE.md)</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <span class="day"><i></i>DAY 3 · 운영</span>
+        <h3>구축과 배포</h3>
+        <ul>
+          <li>에이전트 구축 순서</li>
+          <li>GitHub Pages 배포</li>
+          <li>디버깅</li>
+          <li>데스크탑에서 지속 관리</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- APPLY -->
+    <section class="apply">
+      <div class="apply-inner">
+        <h2><span class="ic">✦</span>현업에 적용해볼 것</h2>
+        <p class="hint">배운 것 중 내 업무에 바로 써볼 것을 적어보세요.</p>
+        <div class="lines">
+          <div class="line"><span class="num">1</span><hr class="rule"></div>
+          <div class="line"><span class="num">2</span><hr class="rule"></div>
+          <div class="line"><span class="num">3</span><hr class="rule"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>AI 교육 3일 정리 · Executive Recap</footer>
+</body>
+</html>
